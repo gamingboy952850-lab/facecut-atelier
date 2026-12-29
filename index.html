@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceCut Atelier — AI Face Shape & Hairstyle Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <button class="brand" id="brandHomeBtn" type="button" aria-label="Go to home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M14 3c-5.5 0-9 4.2-9 9.5 0 6.2 4.1 12 9 12.5 4.9-.5 9-6.3 9-12.5C23 7.2 19.5 3 14 3Z"/>
+            <path d="M6.5 11.5h15" stroke-dasharray="2 2" opacity="0.6"/>
+            <path d="M14 3v22" stroke-dasharray="2 2" opacity="0.45"/>
+            <circle cx="14" cy="11.5" r="1.4" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">FaceCut <span class="brand-accent">Atelier</span></span>
+      </button>
+
+      <div class="nav-actions">
+        <span class="privacy-pill" title="Photos never leave your browser">
+          <span class="privacy-dot"></span>
+          <span data-i18n="nav.private">100% Private</span>
+        </span>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="hi">Hinglish</button>
+        </div>
+        <button type="button" class="btn-ghost-sm hidden" id="navResetBtn" data-i18n="nav.newPhoto">New Photo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Upload Studio -->
+    <section id="heroView" class="hero-view">
+      <div class="hero-copy">
+        <span class="eyebrow" data-i18n="hero.eyebrow">Precision Facial Geometry · Local AI</span>
+        <h1 class="hero-title" data-i18n="hero.title">
+          Discover hairstyles crafted for <em>your exact face shape</em>
+        </h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">
+          Upload a clear front-facing photo or snap a quick selfie. Our browser-based AI maps your facial landmarks, measures your proportions, and recommends your most flattering cuts — with instant virtual try-on.
+        </p>
+      </div>
+
+      <div class="upload-panel">
+        <div class="four-side-header">
+          <div>
+            <h2 class="dropzone-title" data-i18n="upload.dropTitle">Upload all 4 angles of your face</h2>
+            <p class="dropzone-hint" data-i18n="upload.dropHint">All 4 photos (Front, Left, Right, Back) are required for complete 360° face &amp; hairstyle analysis</p>
+          </div>
+          <div class="progress-badge" id="uploadProgressBadge">0 / 4</div>
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" id="uploadProgressFill" style="width: 0%"></div></div>
+
+        <input type="file" id="slotFileInput" accept="image/*" hidden />
+
+        <div class="four-side-grid">
+          <div class="angle-slot" data-slot="front">
+            <div class="slot-preview" id="slotPreview-front">
+              <svg viewBox="0 0 64 76" width="44" height="52" fill="none" stroke="currentColor" stroke-width="1.6">
+                <ellipse cx="32" cy="34" rx="18" ry="23"/>
+                <path d="M24 31h2M38 31h2M26 44q6 4 12 0"/>
+                <path d="M12 72c3-11 10-16 20-16s17 5 20 16"/>
+              </svg>
+              <span class="slot-req">REQUIRED</span>
+            </div>
+            <div class="slot-title-row">
+              <span class="slot-num">01</span>
+              <span class="slot-label" data-i18n="upload.slotFront">Front View</span>
+            </div>
+            <div class="slot-btns">
+              <button type="button" class="slot-btn" data-action="upload" data-slot="front" data-i18n="upload.uploadSlot">Upload</button>
+              <button type="button" class="slot-btn slot-btn-cam" data-action="camera" data-slot="front" data-i18n="upload.camSlot">Camera</button>
+            </div>
+          </div>
+
+          <div class="angle-slot" data-slot="left">
+            <div class="slot-preview" id="slotPreview-left">
+              <svg viewBox="0 0 64 76" width="44" height="52" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M36 14c-12 0-19 10-18 22 0 12 5 21 15 22 4 0 9-2 10-7l2-7 3-2-3-5c1-5 1-10-1-15-2-5-4-8-8-8Z"/>
+                <path d="M28 33c-3 0-4 6 0 7"/>
+                <path d="M14 72c3-10 10-14 20-14s15 4 18 14"/>
+              </svg>
+              <span class="slot-req">REQUIRED</span>
+            </div>
+            <div class="slot-title-row">
+              <span class="slot-num">02</span>
+              <span class="slot-label" data-i18n="upload.slotLeft">Left Side</span>
+            </div>
+            <div class="slot-btns">
+              <button type="button" class="slot-btn" data-action="upload" data-slot="left" data-i18n="upload.uploadSlot">Upload</button>
+              <button type="button" class="slot-btn slot-btn-cam" data-action="camera" data-slot="left" data-i18n="upload.camSlot">Camera</button>
+            </div>
+          </div>
+
+          <div class="angle-slot" data-slot="right">
+            <div class="slot-preview" id="slotPreview-right">
+              <svg viewBox="0 0 64 76" width="44" height="52" fill="none" stroke="currentColor" stroke-width="1.6">
+                <g transform="translate(64,0) scale(-1,1)">
+                  <path d="M36 14c-12 0-19 10-18 22 0 12 5 21 15 22 4 0 9-2 10-7l2-7 3-2-3-5c1-5 1-10-1-15-2-5-4-8-8-8Z"/>
+                  <path d="M28 33c-3 0-4 6 0 7"/>
+                  <path d="M14 72c3-10 10-14 20-14s15 4 18 14"/>
+                </g>
+              </svg>
+              <span class="slot-req">REQUIRED</span>
+            </div>
+            <div class="slot-title-row">
+              <span class="slot-num">03</span>
+              <span class="slot-label" data-i18n="upload.slotRight">Right Side</span>
+            </div>
+            <div class="slot-btns">
+              <button type="button" class="slot-btn" data-action="upload" data-slot="right" data-i18n="upload.uploadSlot">Upload</button>
+              <button type="button" class="slot-btn slot-btn-cam" data-action="camera" data-slot="right" data-i18n="upload.camSlot">Camera</button>
+            </div>
+          </div>
+
+          <div class="angle-slot" data-slot="back">
+            <div class="slot-preview" id="slotPreview-back">
+              <svg viewBox="0 0 64 76" width="44" height="52" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M14 34c0-13 8-22 18-22s18 9 18 22c0 12-6 20-18 20S14 46 14 34Z"/>
+                <path d="M20 40c4 3 8 4 12 4s8-1 12-4" opacity="0.6"/>
+                <path d="M12 72c3-11 10-16 20-16s17 5 20 16"/>
+              </svg>
+              <span class="slot-req">REQUIRED</span>
+            </div>
+            <div class="slot-title-row">
+              <span class="slot-num">04</span>
+              <span class="slot-label" data-i18n="upload.slotBack">Back / Crown</span>
+            </div>
+            <div class="slot-btns">
+              <button type="button" class="slot-btn" data-action="upload" data-slot="back" data-i18n="upload.uploadSlot">Upload</button>
+              <button type="button" class="slot-btn slot-btn-cam" data-action="camera" data-slot="back" data-i18n="upload.camSlot">Camera</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="analyze-gate-bar">
+          <p class="gate-hint" id="gateHint" data-i18n="upload.needMore">Upload all 4 required face angles to unlock 3D analysis</p>
+          <button type="button" class="btn-primary btn-analyze-gate" id="analyzeAllBtn" disabled data-i18n="upload.analyze4">
+            Analyze 4-Side Face &amp; Build 3D
+          </button>
+        </div>
+
+        <div class="live-ar-cta-bar">
+          <div class="live-ar-copy">
+            <span class="live-dot"></span>
+            <div>
+              <strong data-i18n="upload.liveArBtn">Open Real-Time Live AR Camera</strong>
+              <p data-i18n="upload.liveArHint">Instant webcam hairstyle suggestion &amp; live face tracking — no upload needed</p>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" id="heroLiveArBtn" data-i18n="viewer.modeAr">Live AR</button>
+        </div>
+      </div>
+
+      <div class="steps-strip">
+        <div class="step-item">
+          <span class="step-num">01</span>
+          <div>
+            <h3 data-i18n="steps.s1Title">468-Point Landmark Scan</h3>
+            <p data-i18n="steps.s1Desc">Maps forehead, cheekbones, jaw angles & chin locally in your browser.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <span class="step-num">02</span>
+          <div>
+            <h3 data-i18n="steps.s2Title">Precision Ratios & Tone</h3>
+            <p data-i18n="steps.s2Desc">Calculates exact face proportions plus skin undertone for color pairing.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <span class="step-num">03</span>
+          <div>
+            <h3 data-i18n="steps.s3Title">Curated Match & Try-On</h3>
+            <p data-i18n="steps.s3Desc">Preview hairstyles directly on your photo with barber-ready instructions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analysis Workspace -->
+    <section id="workspaceView" class="workspace-view hidden">
+      <div class="workspace-grid">
+        <!-- Left Sticky Studio Column -->
+        <aside class="studio-col">
+          <div class="studio-card">
+            <!-- 2D Photo vs 360° Real 3D vs Live AR Mode Switcher -->
+            <div class="mode-switcher mode-switcher-3" role="tablist">
+              <button type="button" class="mode-btn active" id="mode2dBtn" data-mode="2d" data-i18n="viewer.mode2d">2D Photos</button>
+              <button type="button" class="mode-btn" id="mode3dBtn" data-mode="3d" data-i18n="viewer.mode3d">360° Real 3D</button>
+              <button type="button" class="mode-btn" id="modeArBtn" data-mode="ar">
+                <span class="live-dot-sm"></span><span data-i18n="viewer.modeAr">Live AR</span>
+              </button>
+            </div>
+
+            <!-- 2D Canvas Stage -->
+            <div class="canvas-stage" id="canvasStage">
+              <canvas id="studioCanvas"></canvas>
+              <div class="scan-overlay hidden" id="scanOverlay">
+                <div class="scan-beam"></div>
+                <div class="scan-badge" id="scanBadge" data-i18n="studio.scanning">Mapping facial landmarks…</div>
+              </div>
+              <div class="stage-chip" id="detectionStatusChip">
+                <span class="status-dot"></span>
+                <span id="detectionStatusText">Ready</span>
+              </div>
+              <div class="drag-tip hidden" id="dragTip" data-i18n="studio.dragTip">Drag gold points to fine-tune hairline &amp; jaw</div>
+            </div>
+
+            <!-- 3D Three.js Stage (Real 4-Side Photo Turntable) -->
+            <div class="viewer3d-stage hidden" id="viewer3dStage">
+              <div class="viewer3d-mount" id="viewer3dMount"></div>
+              <div class="viewer3d-badge" id="viewer3dBadge">Textured Crop</div>
+              <div class="viewer3d-hint" data-i18n="viewer.dragHint">Drag to rotate your 4 real photos 360° · Scroll to zoom</div>
+            </div>
+
+            <!-- Live AR Real-Time Camera Stage -->
+            <div class="ar-stage hidden" id="arStage">
+              <video id="arVideo" autoplay playsinline muted hidden></video>
+              <canvas id="arCanvas"></canvas>
+              <div class="ar-hud-top">
+                <span class="ar-live-pill"><span class="live-dot-sm"></span> LIVE</span>
+                <span class="ar-shape-pill" id="arShapeBadge">Detecting…</span>
+              </div>
+              <div class="ar-hint" data-i18n="viewer.arHint">Move your face — suggested hairstyle follows you live!</div>
+            </div>
+
+            <div class="ar-controls hidden" id="arControls">
+              <button type="button" class="btn-secondary" id="arPrevStyleBtn">&larr;</button>
+              <button type="button" class="btn-primary" id="arSnapBtn" data-i18n="viewer.arSnap">Snap Live Look</button>
+              <button type="button" class="btn-secondary" id="arNextStyleBtn">&rarr;</button>
+            </div>
+
+            <!-- 3D Quick Controls (shown in 3D mode) -->
+            <div class="viewer3d-controls hidden" id="viewer3dControls">
+              <div class="angle-btns">
+                <button type="button" class="angle-btn active" data-cam-angle="front" data-i18n="viewer.front">Front</button>
+                <button type="button" class="angle-btn" data-cam-angle="left" data-i18n="viewer.left">Left</button>
+                <button type="button" class="angle-btn" data-cam-angle="right" data-i18n="viewer.right">Right</button>
+                <button type="button" class="angle-btn" data-cam-angle="back" data-i18n="viewer.back">Back</button>
+                <button type="button" class="angle-btn" data-cam-angle="top" data-i18n="viewer.top">Top</button>
+              </div>
+              <div class="viewer3d-subactions viewer3d-subactions-2">
+                <button type="button" class="toggle-chip" id="toggleAutoSpin">
+                  <span class="chip-dot"></span><span data-i18n="viewer.autoSpin">Auto Spin</span>
+                </button>
+                <button type="button" class="toggle-chip" id="save3dBtn" data-i18n="viewer.save3d">Save 360° PNG</button>
+              </div>
+            </div>
+
+            <!-- 4-Side Angle Thumbnail Strip -->
+            <div class="four-thumb-strip" id="fourThumbStrip">
+              <button type="button" class="thumb-angle active" data-view-slot="front">
+                <img id="thumbImg-front" alt="Front view" />
+                <span>Front</span>
+              </button>
+              <button type="button" class="thumb-angle" data-view-slot="left">
+                <img id="thumbImg-left" alt="Left profile" />
+                <span>Left</span>
+              </button>
+              <button type="button" class="thumb-angle" data-view-slot="right">
+                <img id="thumbImg-right" alt="Right profile" />
+                <span>Right</span>
+              </button>
+              <button type="button" class="thumb-angle" data-view-slot="back">
+                <img id="thumbImg-back" alt="Back view" />
+                <span>Back</span>
+              </button>
+            </div>
+
+            <!-- Layer Toggles (2D mode) -->
+            <div class="studio-toggles" id="studioToggles">
+              <button type="button" class="toggle-chip active" data-layer="guides" id="toggleGuides">
+                <span class="chip-dot"></span><span data-i18n="studio.guides">Guides</span>
+              </button>
+              <button type="button" class="toggle-chip" data-layer="mesh" id="toggleMesh">
+                <span class="chip-dot"></span><span data-i18n="studio.landmarks">Mesh</span>
+              </button>
+              <button type="button" class="toggle-chip" data-layer="handles" id="toggleHandles">
+                <span class="chip-dot"></span><span data-i18n="studio.adjust">Adjust Points</span>
+              </button>
+              <button type="button" class="toggle-chip active" id="toggleReplaceHair">
+                <span class="chip-dot"></span><span>Replace Hair</span>
+              </button>
+              <button type="button" class="toggle-chip" id="compareOriginalBtn">
+                <span data-i18n="studio.original">Original</span>
+              </button>
+            </div>
+
+            <!-- Try-On Controls Drawer -->
+            <div class="tryon-drawer hidden" id="tryonDrawer">
+              <div class="tryon-head">
+                <div>
+                  <span class="tryon-eyebrow" data-i18n="tryon.active">Virtual Try-On</span>
+                  <h4 id="tryonStyleName">Textured Crop</h4>
+                </div>
+                <button type="button" class="icon-close" id="closeTryonBtn" aria-label="Remove try-on">&times;</button>
+              </div>
+              <div class="tryon-sliders">
+                <label class="slider-row">
+                  <span data-i18n="tryon.size">Size</span>
+                  <input type="range" id="tryonScale" min="0.7" max="1.45" step="0.01" value="1.0" />
+                </label>
+                <label class="slider-row">
+                  <span data-i18n="tryon.position">Position</span>
+                  <input type="range" id="tryonOffsetY" min="-0.35" max="0.25" step="0.005" value="0" />
+                </label>
+                <label class="slider-row">
+                  <span data-i18n="tryon.tilt">Tilt</span>
+                  <input type="range" id="tryonRotate" min="-20" max="20" step="0.5" value="0" />
+                </label>
+                <label class="slider-row">
+                  <span data-i18n="tryon.opacity">Opacity</span>
+                  <input type="range" id="tryonOpacity" min="0.3" max="1" step="0.02" value="0.92" />
+                </label>
+              </div>
+              <div class="color-swatches-row">
+                <span class="swatch-label" data-i18n="tryon.color">Tint</span>
+                <div class="swatches" id="tryonSwatches"></div>
+              </div>
+              <button type="button" class="btn-secondary btn-block" id="downloadLookBtn" data-i18n="tryon.saveLook">Save Try-On Snapshot</button>
+            </div>
+
+            <!-- Studio Action Bar -->
+            <div class="studio-actions">
+              <button type="button" class="btn-secondary" id="changePhotoBtn" data-i18n="studio.changePhoto">Change Photo</button>
+              <button type="button" class="btn-primary" id="downloadReportBtn">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5M3 15v1.5A1.5 1.5 0 0 0 4.5 18h11a1.5 1.5 0 0 0 1.5-1.5V15"/>
+                </svg>
+                <span data-i18n="studio.downloadCard">Save Report Card</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="manual-note" id="calibrationNote" data-i18n="studio.calibNote">
+            Tip: Toggle "Adjust Points" if your hairline is covered by hair to refine your face ratio manually.
+          </p>
+        </aside>
+
+        <!-- Right Analysis & Recommendations Column -->
+        <div class="results-col">
+          <!-- Face Shape Verdict Hero Card -->
+          <div class="verdict-card">
+            <div class="verdict-top">
+              <div class="shape-emblem" id="shapeEmblem"></div>
+              <div class="verdict-titles">
+                <div class="verdict-badges">
+                  <span class="pill-gold" id="verdictConfidence">92% Match</span>
+                  <span class="pill-subtle hidden" id="verdictSecondary"></span>
+                </div>
+                <h2 class="verdict-shape" id="verdictShapeName">Oval Face</h2>
+                <p class="verdict-tagline" id="verdictTagline">Balanced & versatile proportions</p>
+              </div>
+            </div>
+            <p class="verdict-description" id="verdictDescription"></p>
+            <div class="verdict-traits" id="verdictTraits"></div>
+            <div class="top-cuts-bar" id="topCutsBar">
+              <span class="top-cuts-label" data-i18n="verdict.topCuts">Top Suggested Haircuts:</span>
+              <div class="top-cuts-chips" id="topCutsChips"></div>
+            </div>
+          </div>
+
+          <!-- Indian Face Type Archetype Card -->
+          <div class="panel-card indian-type-card" id="indianTypeCard">
+            <div class="indian-head">
+              <div>
+                <span class="eyebrow-sm" data-i18n="indian.eyebrow">Indian Face Type Archetype</span>
+                <h3 id="indianTypeTitle">North Indian Sculpted</h3>
+              </div>
+              <span class="pill-subtle" id="indianTypeBadge">Sharp Balanced Structure</span>
+            </div>
+            <p class="indian-desc" id="indianTypeDesc"></p>
+            <div class="indian-beard-box">
+              <strong data-i18n="indian.beardTitle">Beard / Grooming Tip</strong>
+              <span id="indianBeardTip"></span>
+            </div>
+            <div class="indian-pills-wrap">
+              <span class="filter-label" data-i18n="indian.switchHint">Explore Indian grooming archetypes:</span>
+              <div class="indian-pills" id="indianTypePills"></div>
+            </div>
+          </div>
+
+          <!-- Precision Metrics + Match Breakdown Grid -->
+          <div class="analytics-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3 data-i18n="metrics.title">Facial Proportions</h3>
+                <span class="mono-tag">RATIOS</span>
+              </div>
+              <div class="metrics-grid" id="metricsGrid"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3 data-i18n="breakdown.title">Shape Similarity</h3>
+                <span class="mono-tag">6 SHAPES</span>
+              </div>
+              <div class="similarity-list" id="similarityList"></div>
+            </div>
+          </div>
+
+          <!-- Skin Undertone & Hair Color Card -->
+          <div class="panel-card undertone-card" id="undertoneCard">
+            <div class="undertone-info">
+              <div class="tone-swatch-main" id="detectedSkinSwatch"></div>
+              <div>
+                <span class="eyebrow-sm" data-i18n="tone.eyebrow">Detected Undertone</span>
+                <h3 id="detectedToneTitle">Warm Medium</h3>
+                <p id="detectedToneDesc"></p>
+              </div>
+            </div>
+            <div class="hair-colors-wrap">
+              <span class="eyebrow-sm" data-i18n="tone.suggestedColors">Best Hair Colors (Click to Try)</span>
+              <div class="recommended-colors" id="recommendedColors"></div>
+            </div>
+          </div>
+
+          <!-- Hairstyle Recommendations -->
+          <div class="recommendations-section">
+            <div class="rec-header">
+              <div>
+                <span class="eyebrow-sm" data-i18n="rec.eyebrow">Curated For Your Face</span>
+                <h2 class="section-heading" data-i18n="rec.title">Recommended Hairstyles</h2>
+              </div>
+              <span class="rec-count" id="recCount">12 styles</span>
+            </div>
+
+            <div class="filters-bar">
+              <div class="filter-group" data-filter-group="gender">
+                <span class="filter-label" data-i18n="filter.style">Style</span>
+                <div class="filter-pills">
+                  <button type="button" class="pill active" data-value="all" data-i18n="filter.all">All</button>
+                  <button type="button" class="pill" data-value="men" data-i18n="filter.men">Men</button>
+                  <button type="button" class="pill" data-value="women" data-i18n="filter.women">Women</button>
+                  <button type="button" class="pill" data-value="unisex" data-i18n="filter.unisex">Unisex</button>
+                </div>
+              </div>
+              <div class="filter-group" data-filter-group="hairType">
+                <span class="filter-label" data-i18n="filter.texture">Texture</span>
+                <div class="filter-pills">
+                  <button type="button" class="pill active" data-value="all" data-i18n="filter.all">All</button>
+                  <button type="button" class="pill" data-value="straight" data-i18n="filter.straight">Straight</button>
+                  <button type="button" class="pill" data-value="wavy" data-i18n="filter.wavy">Wavy</button>
+                  <button type="button" class="pill" data-value="curly" data-i18n="filter.curly">Curly</button>
+                </div>
+              </div>
+              <div class="filter-group" data-filter-group="length">
+                <span class="filter-label" data-i18n="filter.length">Length</span>
+                <div class="filter-pills">
+                  <button type="button" class="pill active" data-value="all" data-i18n="filter.all">All</button>
+                  <button type="button" class="pill" data-value="short" data-i18n="filter.short">Short</button>
+                  <button type="button" class="pill" data-value="medium" data-i18n="filter.medium">Medium</button>
+                  <button type="button" class="pill" data-value="long" data-i18n="filter.long">Long</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="hairstyles-grid" id="hairstylesGrid"></div>
+          </div>
+
+          <!-- Styles to Avoid -->
+          <div class="avoid-card">
+            <div class="avoid-head">
+              <span class="avoid-icon">!</span>
+              <div>
+                <h3 data-i18n="avoid.title">Styles to Avoid</h3>
+                <p id="avoidSubtitle" data-i18n="avoid.subtitle">Cuts that work against your natural balance</p>
+              </div>
+            </div>
+            <ul class="avoid-list" id="avoidList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Camera Modal -->
+  <div class="modal-backdrop hidden" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+    <div class="modal-card modal-camera">
+      <div class="modal-header">
+        <h3 id="cameraTitle" data-i18n="camera.title">Live Face Capture</h3>
+        <button type="button" class="icon-close" id="closeCameraBtn" aria-label="Close camera">&times;</button>
+      </div>
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <div class="camera-guide-oval" aria-hidden="true"></div>
+        <div class="countdown-overlay hidden" id="countdownOverlay">3</div>
+      </div>
+      <p class="camera-hint" data-i18n="camera.hint">Align your face inside the oval, look straight ahead in good light.</p>
+      <div class="camera-actions">
+        <button type="button" class="btn-secondary" id="cameraCancelBtn" data-i18n="camera.cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="capturePhotoBtn" data-i18n="camera.capture">Capture Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hairstyle Detail Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-card modal-detail">
+      <button type="button" class="icon-close modal-close-abs" id="closeDetailBtn" aria-label="Close details">&times;</button>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>FaceCut Atelier · <span data-i18n="footer.note">Powered by MediaPipe Face Landmarker · Runs 100% locally in your browser.</span></p>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
